@@ -1,7 +1,18 @@
+ARCH    ?= x64
+ifeq ($(ARCH),x86)
+TARGET  = i686-w64-mingw32
+HDE     = hde/hde32.c
+else ifeq ($(ARCH),x64)
+TARGET  = x86_64-w64-mingw32
+HDE     = hde/hde64.c
+else
+$(error ARCH must be x64 or x86)
+endif
+
 CC      = clang
 RC      = $(CC:clang=windres)
 VERSION = 0.0.0
-CFLAGS  = --target=x86_64-w64-mingw32 -std=c17 -O2 -Wall -Wextra -Wno-unused-parameter \
+CFLAGS  = --target=$(TARGET) -std=c17 -O2 -Wall -Wextra -Wno-unused-parameter \
           -ffunction-sections -fdata-sections -Isrc -Ivendor/minhook/include
 LDFLAGS = -shared -s -Wl,--gc-sections
 LDLIBS  = -lole32 -loleaut32 -luuid -lshell32 -luser32 -ladvapi32
@@ -15,13 +26,13 @@ SRC = src/main.c src/runtime.c src/config.c src/log.c src/win_util.c src/path_ut
       src/explorer/folder_size.c src/explorer/folder_properties.c src/explorer/sorting.c \
       src/explorer/folder_views.c src/explorer/units.c src/explorer/shell_props.c \
       src/everything/everything.c src/everything/everything_ipc.c src/everything/everything_open.c \
-      $(addprefix vendor/minhook/src/,buffer.c hook.c trampoline.c hde/hde64.c)
-DLL = build/ExplorerBetterFileSizes.dll
+      $(addprefix vendor/minhook/src/,buffer.c hook.c trampoline.c $(HDE))
+DLL = build/$(ARCH)/ExplorerBetterFileSizes.dll
 
 build:
-	mkdir -p build
-	$(RC) $(RCFLAGS) -o build/version.o src/version.rc
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $(DLL) $(SRC) build/version.o src/exports.def $(LDLIBS)
+	mkdir -p build/$(ARCH)
+	$(RC) $(RCFLAGS) -o build/$(ARCH)/version.o src/version.rc
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $(DLL) $(SRC) build/$(ARCH)/version.o src/exports.def $(LDLIBS)
 
 dist: build
 	mkdir -p dist/LICENSES

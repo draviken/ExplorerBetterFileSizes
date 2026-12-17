@@ -16,8 +16,15 @@ env:
 
 jobs:
   build:
-    name: Build
+    name: Build (${{ matrix.arch }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            cc: x86_64-w64-mingw32-clang
+          - arch: x86
+            cc: i686-w64-mingw32-clang
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -32,12 +39,12 @@ jobs:
       - name: Build
         env:
           TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v0.0.0' }}
-        run: make dist CC=x86_64-w64-mingw32-clang VERSION="${TAG#v}"
+        run: make dist ARCH=${{ matrix.arch }} CC=${{ matrix.cc }} VERSION="${TAG#v}"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ExplorerBetterFileSizes-x64
+          name: ExplorerBetterFileSizes-${{ matrix.arch }}
           path: dist/
 
   release:
@@ -48,16 +55,24 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download artifact
+      - name: Download x64 artifact
         uses: actions/download-artifact@v8
         with:
           name: ExplorerBetterFileSizes-x64
-          path: dist
+          path: dist-x64
+
+      - name: Download x86 artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: ExplorerBetterFileSizes-x86
+          path: dist-x86
 
       - name: Package
-        run: cd dist && zip -r ../ExplorerBetterFileSizes-x64.zip .
+        run: |
+          (cd dist-x64 && zip -r ../ExplorerBetterFileSizes-x64.zip .)
+          (cd dist-x86 && zip -r ../ExplorerBetterFileSizes-x86.zip .)
 
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" ExplorerBetterFileSizes-x64.zip --repo "$GITHUB_REPOSITORY" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" ExplorerBetterFileSizes-x64.zip ExplorerBetterFileSizes-x86.zip --repo "$GITHUB_REPOSITORY" --generate-notes
