@@ -1,6 +1,6 @@
 # ExplorerBetterFileSizes
 
-A standalone port of m417z's Windhawk mod [Better file sizes in Explorer details](https://github.com/ramensoftware/windhawk-mods/blob/main/mods/explorer-details-better-file-sizes.wh.cpp) (v1.6) for Windows 10/11 x64.
+A standalone port of m417z's Windhawk mod [Better file sizes in Explorer details](https://github.com/ramensoftware/windhawk-mods/blob/main/mods/explorer-details-better-file-sizes.wh.cpp) (v1.6) for Windows 10/11 x64 and Windows 10 x86.
 
 - Show folder sizes using Everything 1.5+ or folder scanning
 - Display large file sizes in MB/GB, or keep KB only
@@ -10,7 +10,7 @@ A standalone port of m417z's Windhawk mod [Better file sizes in Explorer details
 
 ## Install
 
-1. Download the ZIP from [Releases](https://github.com/draviken/ExplorerBetterFileSizes/releases/latest) and extract it.
+1. Download the ZIP for your architecture from [Releases](https://github.com/draviken/ExplorerBetterFileSizes/releases/latest) and extract it.
 2. Edit `config.ini`. Folder sizes are disabled by default; the comments explain each option.
 3. Run `install.cmd` as administrator. This restarts Explorer.
 
@@ -25,7 +25,8 @@ To uninstall, run `uninstall.cmd` as administrator. Restart Everything before de
 Requires llvm-mingw and GNU make.
 
 ```sh
-make dist CC=x86_64-w64-mingw32-clang
+make dist ARCH=x64 CC=x86_64-w64-mingw32-clang
+make dist ARCH=x86 CC=i686-w64-mingw32-clang
 ```
 
 Output: `dist/`.
