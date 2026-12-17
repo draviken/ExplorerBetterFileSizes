@@ -189,8 +189,8 @@ static HRESULT WINAPI GetSize_hook(void *fsfolder, PCUITEMID_CHILD child, const 
     return S_OK;
 }
 
-static HRESULT (WINAPI *Prepare_orig)(void *);
-static HRESULT WINAPI Prepare_hook(void *self)
+static HRESULT (HOOK_THISCALL *Prepare_orig)(void *);
+static HRESULT HOOK_THISCALL Prepare_hook(void *self)
 {
     HRESULT ret;
     BOOL prev = tl_in_prepare;
@@ -201,8 +201,8 @@ static HRESULT WINAPI Prepare_hook(void *self)
     return ret;
 }
 
-static HRESULT (WINAPI *Do_orig)(void *);
-static HRESULT WINAPI Do_hook(void *self)
+static HRESULT (HOOK_THISCALL *Do_orig)(void *);
+static HRESULT HOOK_THISCALL Do_hook(void *self)
 {
     HRESULT ret;
     BOOL prev = tl_in_do;

@@ -9,38 +9,60 @@
 #include <string.h>
 #include <wchar.h>
 
+// Decorated names differ between x86 and x64 builds.
+#ifdef _WIN64
+#define PDB_GETSIZE \
+    L"?_GetSize@CFSFolder@@KAJPEAV1@PEFBU_ITEMID_CHILD@@PEFBUIDFOLDER@@PEAUtagPROPVARIANT@@@Z"
+#define PDB_PREPARE L"?Prepare@CRecursiveFolderOperation@@QEAAJXZ"
+#define PDB_DO L"?Do@CRecursiveFolderOperation@@UEAAJXZ"
+#define PDB_ITEM_GETVALUE \
+    L"?Item_GetValue@CDefCollection@@UEAAJPEBUtagITEMKEY@@W4VALUE_ACCESS_MODE@@AEBU_tagpropertykey@@PEAUtagPROPVARIANT@@PEAW4VALUE_STATE@@@Z"
+#define PDB_ITEM_GETVALUE_OLD \
+    L"?Item_GetValue@CDefCollection@@UEAAJPEBUtagITEMKEY@@W4tagACCESS_MODE@@AEBU_tagpropertykey@@PEAUtagPROPVARIANT@@PEAW4tagVALUE_STATE@@@Z"
+#define PDB_GETITEMPROPERTY \
+    L"?_GetItemProperty@CDefCollection@@AEAAJPEAUIItemStore@@PEBUtagITEMKEY@@W4GIPTYPE@@AEBU_tagpropertykey@@PEAHPEAUtagPROPVARIANT@@@Z"
+#define PDB_MAPCOLUMNTOSCID L"?MapColumnToSCID@CFSFolder@@UEAAJIPEAU_tagpropertykey@@@Z"
+#define PDB_GETDETAILSEX \
+    L"?GetDetailsEx@CFSFolder@@UEAAJPEFBU_ITEMID_CHILD@@PEBU_tagpropertykey@@PEAUtagVARIANT@@@Z"
+#define PDB_COMPAREIDS L"?CompareIDs@CFSFolder@@UEAAJ_JPEFBU_ITEMIDLIST_RELATIVE@@1@Z"
+#define PDB_GETFORMATFORDISPLAYFLAGS \
+    L"?GetFormatForDisplayFlags@CFSFolder@@UEAAJAEBU_tagpropertykey@@PEAW4PROPDESC_FORMAT_FLAGS@@@Z"
+#else
+#define PDB_GETSIZE \
+    L"?_GetSize@CFSFolder@@KGJPAV1@PBU_ITEMID_CHILD@@PBUIDFOLDER@@PAUtagPROPVARIANT@@@Z"
+#define PDB_PREPARE L"?Prepare@CRecursiveFolderOperation@@QAEJXZ"
+#define PDB_DO L"?Do@CRecursiveFolderOperation@@UAEJXZ"
+#define PDB_ITEM_GETVALUE \
+    L"?Item_GetValue@CDefCollection@@UAGJPBUtagITEMKEY@@W4VALUE_ACCESS_MODE@@ABU_tagpropertykey@@PAUtagPROPVARIANT@@PAW4VALUE_STATE@@@Z"
+#define PDB_ITEM_GETVALUE_OLD \
+    L"?Item_GetValue@CDefCollection@@UAGJPBUtagITEMKEY@@W4tagACCESS_MODE@@ABU_tagpropertykey@@PAUtagPROPVARIANT@@PAW4tagVALUE_STATE@@@Z"
+#define PDB_GETITEMPROPERTY \
+    L"?_GetItemProperty@CDefCollection@@AAEJPAUIItemStore@@PBUtagITEMKEY@@W4GIPTYPE@@ABU_tagpropertykey@@PAHPAUtagPROPVARIANT@@@Z"
+#define PDB_MAPCOLUMNTOSCID L"?MapColumnToSCID@CFSFolder@@UAGJIPAU_tagpropertykey@@@Z"
+#define PDB_GETDETAILSEX \
+    L"?GetDetailsEx@CFSFolder@@UAGJPBU_ITEMID_CHILD@@PBU_tagpropertykey@@PAUtagVARIANT@@@Z"
+#define PDB_COMPAREIDS L"?CompareIDs@CFSFolder@@UAGJJPBU_ITEMIDLIST_RELATIVE@@0@Z"
+#define PDB_GETFORMATFORDISPLAYFLAGS \
+    L"?GetFormatForDisplayFlags@CFSFolder@@UAGJABU_tagpropertykey@@PAW4PROPDESC_FORMAT_FLAGS@@@Z"
+#endif
+
 static const struct {
     const WCHAR *key;   // in symbols.ini
     const WCHAR *name;  // decorated, in the PDB
     const WCHAR *alt;   // older builds' name, or NULL
 } syms[SYM_COUNT] = {
-    [SYM_GETSIZE] = { L"CFSFolder::_GetSize",
-        L"?_GetSize@CFSFolder@@KAJPEAV1@PEFBU_ITEMID_CHILD@@PEFBUIDFOLDER@@PEAUtagPROPVARIANT@@@Z",
+    [SYM_GETSIZE] = { L"CFSFolder::_GetSize", PDB_GETSIZE, NULL },
+    [SYM_PREPARE] = { L"CRecursiveFolderOperation::Prepare", PDB_PREPARE, NULL },
+    [SYM_DO] = { L"CRecursiveFolderOperation::Do", PDB_DO, NULL },
+    [SYM_ITEM_GETVALUE] = { L"CDefCollection::Item_GetValue", PDB_ITEM_GETVALUE,
+        PDB_ITEM_GETVALUE_OLD },
+    [SYM_GETITEMPROPERTY] = { L"CDefCollection::_GetItemProperty", PDB_GETITEMPROPERTY,
         NULL },
-    [SYM_PREPARE] = { L"CRecursiveFolderOperation::Prepare",
-        L"?Prepare@CRecursiveFolderOperation@@QEAAJXZ",
-        NULL },
-    [SYM_DO] = { L"CRecursiveFolderOperation::Do",
-        L"?Do@CRecursiveFolderOperation@@UEAAJXZ",
-        NULL },
-    [SYM_ITEM_GETVALUE] = { L"CDefCollection::Item_GetValue",
-        L"?Item_GetValue@CDefCollection@@UEAAJPEBUtagITEMKEY@@W4VALUE_ACCESS_MODE@@AEBU_tagpropertykey@@PEAUtagPROPVARIANT@@PEAW4VALUE_STATE@@@Z",
-        L"?Item_GetValue@CDefCollection@@UEAAJPEBUtagITEMKEY@@W4tagACCESS_MODE@@AEBU_tagpropertykey@@PEAUtagPROPVARIANT@@PEAW4tagVALUE_STATE@@@Z" },
-    [SYM_GETITEMPROPERTY] = { L"CDefCollection::_GetItemProperty",
-        L"?_GetItemProperty@CDefCollection@@AEAAJPEAUIItemStore@@PEBUtagITEMKEY@@W4GIPTYPE@@AEBU_tagpropertykey@@PEAHPEAUtagPROPVARIANT@@@Z",
-        NULL },
-    [SYM_MAPCOLUMNTOSCID] = { L"CFSFolder::MapColumnToSCID",
-        L"?MapColumnToSCID@CFSFolder@@UEAAJIPEAU_tagpropertykey@@@Z",
-        NULL },
-    [SYM_GETDETAILSEX] = { L"CFSFolder::GetDetailsEx",
-        L"?GetDetailsEx@CFSFolder@@UEAAJPEFBU_ITEMID_CHILD@@PEBU_tagpropertykey@@PEAUtagVARIANT@@@Z",
-        NULL },
-    [SYM_COMPAREIDS] = { L"CFSFolder::CompareIDs",
-        L"?CompareIDs@CFSFolder@@UEAAJ_JPEFBU_ITEMIDLIST_RELATIVE@@1@Z",
-        NULL },
+    [SYM_MAPCOLUMNTOSCID] = { L"CFSFolder::MapColumnToSCID", PDB_MAPCOLUMNTOSCID, NULL },
+    [SYM_GETDETAILSEX] = { L"CFSFolder::GetDetailsEx", PDB_GETDETAILSEX, NULL },
+    [SYM_COMPAREIDS] = { L"CFSFolder::CompareIDs", PDB_COMPAREIDS, NULL },
     [SYM_GETFORMATFORDISPLAYFLAGS] = { L"CFSFolder::GetFormatForDisplayFlags",
-        L"?GetFormatForDisplayFlags@CFSFolder@@UEAAJAEBU_tagpropertykey@@PEAW4PROPDESC_FORMAT_FLAGS@@@Z",
-        NULL },
+        PDB_GETFORMATFORDISPLAYFLAGS, NULL },
 };
 
 const WCHAR *symbols_name(int id)

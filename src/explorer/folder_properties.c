@@ -30,9 +30,9 @@ static HRESULT WINAPI Item_GetValue_hook(void *self, const void *item, int mode,
 
 #define GIPTYPE_EXTRACT 0 // extract unless cached and clean
 
-static HRESULT (WINAPI *GetItemProperty_orig)(void *, void *, const void *, int, const PROPERTYKEY *, int *, PROPVARIANT *);
-static HRESULT WINAPI GetItemProperty_hook(void *self, void *store, const void *item, int type,
-                                           const PROPERTYKEY *key, int *dirty, PROPVARIANT *pv)
+static HRESULT (HOOK_THISCALL *GetItemProperty_orig)(void *, void *, const void *, int, const PROPERTYKEY *, int *, PROPVARIANT *);
+static HRESULT HOOK_THISCALL GetItemProperty_hook(void *self, void *store, const void *item, int type,
+                                                  const PROPERTYKEY *key, int *dirty, PROPVARIANT *pv)
 {
     HRESULT ret = GetItemProperty_orig(self, store, item, type, key, dirty, pv);
 

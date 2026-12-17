@@ -2,6 +2,13 @@
 
 #include <stddef.h>
 
+// Internal member functions use __thiscall on x86.
+#ifdef _WIN64
+#define HOOK_THISCALL
+#else
+#define HOOK_THISCALL __thiscall
+#endif
+
 struct hook_spec {
     void *target;
     void *detour;

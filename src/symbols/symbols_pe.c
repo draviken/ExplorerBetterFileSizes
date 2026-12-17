@@ -43,16 +43,12 @@ BOOL symbols_pe_pdb_id(HMODULE mod, WCHAR id[64], WCHAR pdb[MAX_PATH])
     return FALSE;
 }
 
-// Is rva a function entry: in an executable section and the start of a
-// .pdata entry? Keeps a bad cache from patching random code in Explorer.
+// Is rva a function entry: in an executable section and, if present, the start
+// of a .pdata entry? Keeps a bad cache from patching random code in Explorer.
 BOOL symbols_pe_rva_valid(HMODULE mod, DWORD rva)
 {
     const IMAGE_NT_HEADERS *nt = nt_headers(mod);
     const IMAGE_SECTION_HEADER *sec = IMAGE_FIRST_SECTION(nt);
-    const IMAGE_DATA_DIRECTORY *dir =
-        &nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXCEPTION];
-    const RUNTIME_FUNCTION *fn = (const void *)((const BYTE *)mod + dir->VirtualAddress);
-    size_t n = dir->Size / sizeof *fn, lo = 0, hi = n;
     BOOL exec = FALSE;
 
     for (WORD i = 0; i < nt->FileHeader.NumberOfSections; i++) {
@@ -62,12 +58,24 @@ BOOL symbols_pe_rva_valid(HMODULE mod, DWORD rva)
     if (!exec)
         return FALSE;
 
-    while (lo < hi) { // .pdata is sorted
-        size_t mid = lo + (hi - lo) / 2;
-        if (fn[mid].BeginAddress < rva)
-            lo = mid + 1;
-        else
-            hi = mid;
+#ifdef _WIN64
+    {
+        const IMAGE_DATA_DIRECTORY *dir =
+            &nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXCEPTION];
+        const RUNTIME_FUNCTION *fn = (const void *)((const BYTE *)mod + dir->VirtualAddress);
+        size_t n = dir->Size / sizeof *fn, lo = 0, hi = n;
+
+        while (lo < hi) { // .pdata is sorted
+            size_t mid = lo + (hi - lo) / 2;
+            if (fn[mid].BeginAddress < rva)
+                lo = mid + 1;
+            else
+                hi = mid;
+        }
+        return lo < n && fn[lo].BeginAddress == rva;
     }
-    return lo < n && fn[lo].BeginAddress == rva;
+#else
+    // x86 does not use .pdata.
+    return TRUE;
+#endif
 }
